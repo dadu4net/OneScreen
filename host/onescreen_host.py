@@ -265,6 +265,7 @@ def build_ffmpeg_command(
     if sys_name == "Windows":
         cmd.extend([
             "-f", "gdigrab",
+            "-probesize", "32M",
             "-framerate", str(fps),
             "-offset_x", str(display.x),
             "-offset_y", str(display.y),
@@ -301,6 +302,8 @@ def build_ffmpeg_command(
     cmd.extend(["-c:v", chosen_enc])
     if chosen_enc == "libx264":
         cmd.extend([
+            "-profile:v", "baseline",
+            "-level:v", "4.1",
             "-preset", "ultrafast",
             "-tune", "zerolatency",
             "-x264-params", "repeat-headers=1",
@@ -316,6 +319,7 @@ def build_ffmpeg_command(
         "-b:v", bitrate,
         "-maxrate", bitrate,
         "-bufsize", bitrate,
+        "-flush_packets", "1",
         "-f", "h264",
         "pipe:1",
     ])
@@ -420,9 +424,16 @@ def run_stream_session(args: argparse.Namespace, display: DisplayInfo, ffmpeg_bi
         start_time = time.monotonic()
 
         try:
+            config_buf = bytearray()
             for nal in iter_annexb_nals(proc.stdout):
                 pts_us = int((time.monotonic() - start_time) * 1_000_000)
                 flags = classify_nal_flags(nal)
+                if flags == FLAG_CODEC_CONFIG:
+                    config_buf.extend(nal)
+                    continue
+                if config_buf:
+                    sock.sendall(pack_video_frame(bytes(config_buf), pts_us, FLAG_CODEC_CONFIG))
+                    config_buf.clear()
                 sock.sendall(pack_video_frame(nal, pts_us, flags))
         finally:
             proc.terminate()
