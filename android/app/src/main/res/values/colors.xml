@@ -1,0 +1,11 @@
+<resources>
+    <!-- Pure AMOLED black theme optimized for OnePlus 3T Optic AMOLED display -->
+    <color name="amoled_black">#000000</color>
+    <color name="surface_dark">#121216</color>
+    <color name="surface_card">#1C1C22</color>
+    <color name="accent_red">#EB0028</color>
+    <color name="accent_cyan">#00D4FF</color>
+    <color name="text_primary">#F4F4F6</color>
+    <color name="text_secondary">#9E9EA8</color>
+    <color name="hud_scrim">#CC000000</color>
+</resources>
