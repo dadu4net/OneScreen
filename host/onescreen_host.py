@@ -292,7 +292,7 @@ def build_ffmpeg_command(
     # Scale to match OnePlus 3T aspect/resolution while preserving even dimensions for H.264
     out_w -= out_w % 2
     out_h -= out_h % 2
-    cmd.extend(["-vf", f"scale={out_w}:{out_h}:flags=fast_bilinear", "-pix_fmt", "yuv420p"])
+    cmd.extend(["-vf", f"scale={out_w}:{out_h}:flags=lanczos", "-pix_fmt", "yuv420p"])
 
     # Choose encoder
     chosen_enc = encoder
@@ -302,21 +302,21 @@ def build_ffmpeg_command(
     cmd.extend(["-c:v", chosen_enc])
     if chosen_enc == "libx264":
         cmd.extend([
-            "-profile:v", "baseline",
-            "-level:v", "4.1",
-            "-preset", "ultrafast",
+            "-profile:v", "high",
+            "-level:v", "4.2",
+            "-preset", "superfast",
             "-tune", "zerolatency",
+            "-crf", "18",
             "-x264-params", "repeat-headers=1",
         ])
     elif chosen_enc == "h264_videotoolbox":
-        cmd.extend(["-realtime", "true", "-allow_sw", "1"])
+        cmd.extend(["-realtime", "true", "-allow_sw", "1", "-b:v", bitrate])
     elif chosen_enc == "h264_nvenc":
-        cmd.extend(["-preset", "p1", "-tune", "ull", "-zerolatency", "1"])
+        cmd.extend(["-preset", "p2", "-tune", "ull", "-zerolatency", "1", "-b:v", bitrate])
 
     cmd.extend([
         "-g", str(fps * 2),
         "-bf", "0",
-        "-b:v", bitrate,
         "-maxrate", bitrate,
         "-bufsize", bitrate,
         "-flush_packets", "1",
@@ -453,7 +453,7 @@ def main() -> int:
     parser.add_argument("--display", type=int, default=1, help="Display index to stream (default: 1; use 2 for extended/virtual display)")
     parser.add_argument("--resolution", type=str, default=None, help="Output resolution WxH (default: auto-match OnePlus 3T 1920x1080)")
     parser.add_argument("--fps", type=int, default=60, help="Target frame rate (default: 60)")
-    parser.add_argument("--bitrate", type=str, default="12M", help="H.264 bitrate (default: 12M)")
+    parser.add_argument("--bitrate", type=str, default="20M", help="Max H.264 bitrate (default: 20M)")
     parser.add_argument("--encoder", type=str, default="auto", help="FFmpeg H.264 encoder: auto, libx264, h264_videotoolbox, h264_nvenc, h264_qsv")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"USB tunnel TCP port (default: {DEFAULT_PORT})")
     parser.add_argument("--serial", type=str, default=None, help="Specific ADB device serial")

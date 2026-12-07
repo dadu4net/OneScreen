@@ -12,5 +12,5 @@ set /p DISP="Enter display number to stream (default 1, or 2 for virtual/extende
 if "%DISP%"=="" set DISP=1
 
 echo Starting stream for Display %DISP% to OnePlus 3T over USB...
-python onescreen_host.py --display %DISP% --fps 60 --bitrate 12M
+python onescreen_host.py --display %DISP% --fps 60 --bitrate 20M
 pause

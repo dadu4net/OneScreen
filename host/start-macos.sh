@@ -12,4 +12,4 @@ read -rp "Enter display number to stream (default 1, or 2 for virtual/extended m
 DISP="${DISP:-1}"
 
 echo "Starting stream for Display ${DISP} to OnePlus 3T over USB..."
-python3 onescreen_host.py --display "${DISP}" --fps 60 --bitrate 12M
+python3 onescreen_host.py --display "${DISP}" --fps 60 --bitrate 20M
